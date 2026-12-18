@@ -29,4 +29,7 @@ function fileModifiedTimePlugin() {
 export default defineConfig({
   base: './',
   plugins: [react(), tailwindcss(), fileModifiedTimePlugin()],
+  // The largest chunk is the 3D datum lab (three.js, about 550 kB), which is
+  // only downloaded when that lesson opens.
+  build: { chunkSizeWarningLimit: 600 },
 })

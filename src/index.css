@@ -1,6 +1,31 @@
 @import "tailwindcss";
 
+@theme {
+  --font-sans: "Inter", ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --font-display: "Fraunces", ui-serif, Georgia, serif;
+  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+  --color-paper: #f6f4ee;
+  --color-ink: #1c2a33;
+}
+
+html {
+  -webkit-text-size-adjust: 100%;
+}
+
 body {
   margin: 0;
-  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  font-family: var(--font-sans);
+  background: var(--color-paper);
+  color: var(--color-ink);
+  -webkit-font-smoothing: antialiased;
+}
+
+/* Faint topographic texture for hero areas. */
+.topo-bg {
+  background-color: #10302e;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='240' viewBox='0 0 240 240'%3E%3Cg fill='none' stroke='%235eead4' stroke-opacity='0.13' stroke-width='1.2'%3E%3Cpath d='M-20 60c40-30 80 10 120-10s80-40 160 0'/%3E%3Cpath d='M-20 90c40-30 80 10 120-10s80-40 160 0'/%3E%3Cpath d='M-20 120c40-30 80 10 120-10s80-40 160 0'/%3E%3Cpath d='M-20 150c40-30 80 10 120-10s80-40 160 0'/%3E%3Cpath d='M-20 180c40-30 80 10 120-10s80-40 160 0'/%3E%3Cpath d='M-20 210c40-30 80 10 120-10s80-40 160 0'/%3E%3Cpath d='M-20 30c40-30 80 10 120-10s80-40 160 0'/%3E%3C/g%3E%3C/svg%3E");
+}
+
+input[type="range"] {
+  height: 1.25rem;
 }

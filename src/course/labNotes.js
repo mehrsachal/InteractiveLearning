@@ -1,0 +1,472 @@
+// Teaching notes for the original labs in src/visualizations/, so they sit in
+// the syllabus like every other lesson. `file` is the lab's file name.
+
+export const labNotes = {
+  'ellipsoids-datums': {
+    file: 'DatumsAndEllipsoids.jsx',
+    title: 'Ellipsoids and datums',
+    description: 'Why the same latitude and longitude can land in different places, depending on the datum.',
+    iconName: 'Globe',
+    objectives: [
+      'Tell the geoid, an ellipsoid and a datum apart',
+      'Explain the difference between a geocentric and a local datum',
+      'Predict what happens to a coordinate when the datum changes',
+    ],
+    intro: [
+      'In the last lesson you treated the Earth as a sphere. It is not one. Spin flattens it slightly at the poles, so a better model is an **ellipsoid**: an ellipse rotated about its short axis. WGS 84, the ellipsoid GPS uses, has an equatorial radius of 6 378 137 m and is about 21 km shorter from pole to pole.',
+      'The real Earth is lumpier still. The **geoid** is the surface that mean sea level would follow if it extended under the continents, and it rises and falls by up to about 100 m against the ellipsoid because gravity varies from place to place.',
+      'A **datum** fixes an ellipsoid to the Earth: where its centre sits and how it is oriented. A **geocentric** datum such as WGS 84 puts the centre at the Earth\u2019s centre of mass and fits the whole planet reasonably well. A **local** datum shifts the ellipsoid so it hugs one region closely. Pakistan\u2019s older maps use Kalianpur 1962 on the Everest ellipsoid, and its coordinates differ from WGS 84 by hundreds of metres. Same numbers, different place.',
+    ],
+    tryThis: [
+      'Switch between the datums and watch the red marker. Its latitude and longitude never change, yet it lands somewhere else on the Earth.',
+      'Find where each local datum fits the Earth well and where it pulls away.',
+    ],
+    keyTerms: [
+      { term: 'Ellipsoid', def: 'A smooth mathematical model of the Earth\u2019s shape: an ellipse rotated about its minor axis.' },
+      { term: 'Geoid', def: 'The equipotential gravity surface that best matches global mean sea level; the reference for heights above sea level.' },
+      { term: 'Datum', def: 'An ellipsoid together with its position and orientation relative to the Earth. Coordinates only mean something with their datum.' },
+      { term: 'WGS 84', def: 'The geocentric datum and ellipsoid used by GPS (EPSG:4326 for latitude and longitude).' },
+    ],
+    check: {
+      question: 'A surveyor gives you coordinates on Kalianpur 1962 and you plot them as if they were WGS 84. What happens?',
+      options: [
+        'Nothing; latitude and longitude are the same on every datum',
+        'The points shift, possibly by hundreds of metres, because the two datums place the ellipsoid differently',
+        'The points are flipped north to south',
+        'Only the heights change, not the positions',
+      ],
+      answer: 1,
+      explain: 'A coordinate is only meaningful with its datum. Plotting it on the wrong one moves the point by the offset between the two ellipsoids, which in Pakistan is hundreds of metres.',
+    },
+    buildsOn: ['great-circles'],
+  },
+  'rtk-gps': {
+    file: 'RTKGPS.jsx',
+    title: 'RTK and network RTK',
+    description: 'How a nearby base station, or a virtual one, turns metre-level GPS into centimetre-level positions.',
+    iconName: 'Satellite',
+    objectives: [
+      'Explain why a lone receiver is only accurate to a few metres',
+      'Describe how a base station\u2019s corrections remove shared errors',
+      'Explain how a virtual reference station (VRS) network works',
+    ],
+    intro: [
+      'The previous lesson showed a receiver fixing its position from satellite ranges. On its own it is good to a few metres, because the signals are delayed by the ionosphere and troposphere and the satellite orbits and clocks are slightly off.',
+      'A **base station** sits on a point whose coordinates are already known. It sees the same errors as a nearby **rover**, so it can work out the error and broadcast a correction. **Real-time kinematic (RTK)** positioning uses the carrier phase of the signal and these corrections to reach about 1\u20132 cm, as long as the rover stays within roughly 10\u201320 km of the base.',
+      'A **network RTK** service runs many permanent stations. The rover sends its rough position, and the server builds a **virtual reference station** right beside it from the network\u2019s data, so the baseline is always short.',
+    ],
+    tryThis: [
+      'Move the rover away from the base and watch the accuracy fall off with distance.',
+      'Switch to the VRS mode and see where the virtual base appears.',
+    ],
+    keyTerms: [
+      { term: 'RTK', def: 'Real-time kinematic: carrier-phase GNSS positioning corrected in real time by a nearby base, accurate to centimetres.' },
+      { term: 'Base station', def: 'A GNSS receiver on a point of known coordinates that computes and broadcasts corrections.' },
+      { term: 'Rover', def: 'The moving receiver whose position is being measured.' },
+      { term: 'VRS', def: 'Virtual reference station: a base computed by a network server close to the rover, so corrections suit its location.' },
+    ],
+    check: {
+      question: 'Why does RTK accuracy fall as the rover moves further from the base?',
+      options: [
+        'The radio signal gets weaker, so fewer digits arrive',
+        'The atmospheric errors at the rover differ more and more from those at the base, so the corrections fit less well',
+        'Satellites can only see one receiver at a time',
+        'The Earth\u2019s curvature hides the satellites',
+      ],
+      answer: 1,
+      explain: 'Corrections work because base and rover share the same errors. The further apart they are, the less their atmospheric errors match.',
+    },
+    buildsOn: ['gnss-trilateration'],
+  },
+  'map-algebra-companion': {
+    file: 'MapAlgebraCompanion.jsx',
+    title: 'Map algebra in practice',
+    description: 'Companion to Training Module 2: the raster calculator, Boolean operators, Combine, Over, Diff and InList, worked through a forest restoration scenario.',
+    iconName: 'Calculator',
+    minutes: 30,
+    objectives: [
+      'Run local operations with the raster calculator',
+      'Combine conditions with Boolean AND, OR and NOT',
+      'Choose between Combine, Over, Diff and InList for a task',
+    ],
+    intro: [
+      'You have just seen that a local operation works cell by cell. This lab, the companion to Training Module 2, puts that idea to work on a forest restoration problem in Waziristan.',
+      'Each tool takes one or more rasters and produces a new one. Some do arithmetic (converting feet to metres), some test a condition and output 1 or 0, and some combine layers while keeping track of what came from where. Chaining them is called **map algebra**.',
+    ],
+    tryThis: [
+      'Work through the tools in order, and before you run each one predict the output value of one highlighted cell.',
+      'Compare Boolean AND with Combine on the same inputs. What does Combine remember that AND forgets?',
+    ],
+    keyTerms: [
+      { term: 'Map algebra', def: 'Combining rasters with arithmetic, logical and conditional operators to produce new rasters.' },
+      { term: 'Boolean raster', def: 'A raster whose cells are 1 (true) or 0 (false), usually the result of a condition.' },
+      { term: 'Combine', def: 'A local tool that gives every unique combination of input values its own output code.' },
+    ],
+    check: {
+      question: 'You need sites that are above 900 m AND on Forest Service land. Which output is correct for a cell at 950 m on private land?',
+      options: ['1', '0', '950', 'NoData'],
+      answer: 1,
+      explain: 'Boolean AND returns 1 only when both conditions are true. The elevation test passes but the ownership test fails, so the cell gets 0.',
+    },
+    buildsOn: ['kernel-filters'],
+  },
+  'mapping-distance-density': {
+    file: 'MappingDistanceDensity.jsx',
+    title: 'Distance, cost and density surfaces',
+    description: 'Euclidean distance, cost distance and kernel density, with the arithmetic behind every cell.',
+    iconName: 'Target',
+    minutes: 20,
+    objectives: [
+      'Compute straight-line (Euclidean) distance to the nearest source',
+      'Explain how a friction surface turns distance into accumulated cost',
+      'Describe how kernel density spreads points into a smooth surface',
+    ],
+    intro: [
+      'The suitability model in the last lesson needed a "distance to road" layer. This lab shows how such surfaces are made.',
+      '**Euclidean distance** gives every cell its straight-line distance to the nearest source. **Cost distance** adds a friction surface: each step costs the friction of the cells crossed times the length of the step, and the tool keeps the cheapest total. **Kernel density** places a smooth bump over every point and adds them up, turning scattered events into a surface of intensity.',
+    ],
+    tryThis: [
+      'Hover over a cell in each mode and follow the arithmetic.',
+      'Paint high friction across the shortest route and watch the cost surface bend around it.',
+      'In density mode, change the search radius. A small radius shows every point; a large one shows regional patterns.',
+    ],
+    keyTerms: [
+      { term: 'Euclidean distance', def: 'Straight-line distance, \u221a(\u0394x\u00b2 + \u0394y\u00b2).' },
+      { term: 'Friction surface', def: 'A raster giving the cost of crossing each cell, such as travel time per metre.' },
+      { term: 'Cost distance', def: 'The least accumulated cost of travelling from a cell to the nearest source across a friction surface.' },
+      { term: 'Kernel density', def: 'A surface built by summing a smooth kernel centred on each point; the search radius sets how far each point spreads.' },
+    ],
+    check: {
+      question: 'Doubling the search radius in kernel density estimation will usually:',
+      options: [
+        'Make the surface smoother and its peaks lower',
+        'Make the surface spikier with higher peaks',
+        'Remove the points that are furthest apart',
+        'Have no effect on the result',
+      ],
+      answer: 0,
+      explain: 'Each point is spread over a larger area, so the surface smooths out and the peak values drop.',
+    },
+    buildsOn: ['weighted-overlay'],
+  },
+  'pathfinder-lab': {
+    file: 'PathfinderLab.jsx',
+    title: 'Least-cost paths: Dijkstra and A*',
+    description: 'Watch Dijkstra\u2019s algorithm and A* search a grid, and see why a good heuristic saves work.',
+    iconName: 'Route',
+    minutes: 20,
+    objectives: [
+      'Describe how Dijkstra\u2019s algorithm expands from the start',
+      'Explain how A* uses a heuristic to search towards the goal',
+      'Relate path searches to cost distance in GIS',
+    ],
+    intro: [
+      'Cost distance tells you how expensive it is to reach every cell. To get the actual route, GIS traces back through those costs, and network tools do the same on roads. The algorithms underneath are the ones in this lab.',
+      '**Dijkstra\u2019s algorithm** always expands the cheapest unexplored cell, so it spreads out in rings of equal cost until it reaches the goal. **A*** adds a heuristic, an estimate of the remaining distance, and expands the cell with the lowest cost-so-far plus estimate. If the estimate never overstates the true cost, A* still finds the best path while exploring far fewer cells.',
+    ],
+    tryThis: [
+      'Draw a wall between start and goal, then run both algorithms and compare how many cells each explores.',
+      'Look for a layout where A* has no advantage. What does it have in common?',
+    ],
+    keyTerms: [
+      { term: 'Dijkstra\u2019s algorithm', def: 'A shortest-path algorithm that repeatedly expands the lowest-cost unvisited node.' },
+      { term: 'A* search', def: 'Dijkstra plus a heuristic estimate of the remaining cost, which steers the search towards the goal.' },
+      { term: 'Admissible heuristic', def: 'An estimate that never overstates the true remaining cost, which guarantees A* finds the optimal path.' },
+    ],
+    check: {
+      question: 'Why does A* usually explore fewer cells than Dijkstra?',
+      options: [
+        'It skips every second cell',
+        'It uses an estimate of the remaining distance to prefer cells that lead towards the goal',
+        'It only moves in straight lines',
+        'It ignores cell costs',
+      ],
+      answer: 1,
+      explain: 'The heuristic pulls the search towards the goal, so cells in the wrong direction are rarely expanded.',
+    },
+    buildsOn: ['mapping-distance-density'],
+  },
+  'hillshade-analysis': {
+    file: 'EnhancedTerrainLab.jsx',
+    title: 'Hillshade and the light-source illusion',
+    description: 'Shade a DEM from any sun position, and see why light from the south-east turns mountains into valleys.',
+    iconName: 'Sun',
+    objectives: [
+      'Explain how hillshade is computed from slope, aspect and a light source',
+      'Choose a sensible sun azimuth and altitude',
+      'Recognise the relief inversion illusion',
+    ],
+    intro: [
+      'With slope and aspect from the last lesson you can now shade the terrain. **Hillshade** gives each cell a brightness from the angle between its surface and an imaginary sun: faces turned towards the light are bright, faces turned away are dark.',
+      'Two settings control it. **Azimuth** is the sun\u2019s compass direction, by convention 315\u00b0 (north-west). **Altitude** is its angle above the horizon, usually 45\u00b0. The north-west default is no accident: we expect light from the top of a page, and when it comes from the bottom (the south-east) most people see ridges as valleys. This is called **relief inversion**.',
+    ],
+    tryThis: [
+      'Swing the azimuth round to about 135\u00b0. Does the peak turn into a crater?',
+      'Lower the sun altitude towards the horizon and watch small features stand out.',
+    ],
+    keyTerms: [
+      { term: 'Hillshade', def: 'A greyscale raster simulating how terrain would be lit by a light source at a given azimuth and altitude.' },
+      { term: 'Sun azimuth', def: 'The compass direction of the light source, measured clockwise from north.' },
+      { term: 'Sun altitude', def: 'The angle of the light source above the horizon.' },
+      { term: 'Relief inversion', def: 'The illusion that hills look like valleys when shading is lit from below (the south-east).' },
+    ],
+    check: {
+      question: 'Why do most hillshades use a light source in the north-west?',
+      options: [
+        'The sun is always in the north-west in the northern hemisphere',
+        'Light from the upper left matches what our eyes expect, so ridges read as ridges',
+        'It is required by the WGS 84 standard',
+        'It makes slopes steeper',
+      ],
+      answer: 1,
+      explain: 'The sun is never in the north-west at midday in the northern hemisphere. The convention exists for perception: light from the top of the page avoids relief inversion.',
+    },
+    buildsOn: ['slope-aspect'],
+  },
+  'surface-interpolation-companion': {
+    file: 'SurfaceInterpolationCompanion.jsx',
+    title: 'Comparing interpolation methods',
+    description: 'Companion to Training Module 3: IDW, spline, natural neighbour and kriging on one live canvas, with barriers and an error map.',
+    iconName: 'Waves',
+    minutes: 25,
+    objectives: [
+      'Compare the surfaces that IDW, spline, natural neighbour and kriging produce',
+      'Recognise bull\u2019s-eyes and overshoot',
+      'Explain what kriging\u2019s error map tells you',
+    ],
+    intro: [
+      'You have tuned IDW and checked it with cross-validation. This lab, the companion to Training Module 3, lines it up against the other common methods on the same points.',
+      'IDW never goes above the highest sample or below the lowest, and leaves bull\u2019s-eyes around isolated points. **Splines** bend a flexible sheet through the points, which looks smooth but can overshoot. **Natural neighbour** uses the Voronoi polygons you met in module 6 to pick and weight neighbours. **Kriging** fits a model of spatial correlation (the subject of the next lesson) and also predicts how uncertain each estimate is.',
+    ],
+    tryThis: [
+      'Place a tall point next to a low one and compare how each method handles the gap.',
+      'Turn on the error map and see where kriging is least confident.',
+    ],
+    keyTerms: [
+      { term: 'Spline', def: 'An interpolator that fits a smooth, minimum-curvature surface exactly through the points.' },
+      { term: 'Natural neighbour', def: 'An interpolator that weights nearby points by how much of their Voronoi area a new point would take.' },
+      { term: 'Kriging', def: 'A geostatistical interpolator that uses a semivariogram model to weight points and estimate prediction error.' },
+    ],
+    check: {
+      question: 'Which method can produce values higher than any of the measured points?',
+      options: ['IDW', 'Natural neighbour', 'Regularised spline', 'Nearest neighbour'],
+      answer: 2,
+      explain: 'A spline keeps the surface smooth through the points, so it can overshoot between them. IDW, natural neighbour and nearest neighbour stay within the range of the data.',
+    },
+    buildsOn: ['idw-cross-validation'],
+  },
+  'spatial-interpolation': {
+    file: 'SpatialInterpolation.jsx',
+    title: 'Spline versus kriging',
+    description: 'A one-dimensional playground: fit a spline and a kriging model to the same points and read kriging\u2019s uncertainty band.',
+    iconName: 'Spline',
+    objectives: [
+      'Contrast a deterministic interpolator with a geostatistical one',
+      'See how range and nugget shape a kriging prediction',
+      'Read a prediction\u2019s uncertainty band',
+    ],
+    intro: [
+      'In the semivariogram lesson you fitted a nugget, sill and range. Here those numbers go to work. Cutting the problem down to one dimension makes the behaviour easy to see.',
+      'The **spline** is pure geometry: it passes exactly through every point and bends as little as possible. **Kriging** uses the semivariogram: points within the range influence the estimate, and the nugget says how much of each measurement is noise. With a nugget, kriging no longer has to pass exactly through the points, and its shaded band widens away from the data.',
+    ],
+    tryThis: [
+      'Shrink the range until the kriging line falls back to the mean between points. Why does it do that?',
+      'Raise the nugget and watch the line stop passing exactly through the points.',
+    ],
+    keyTerms: [
+      { term: 'Deterministic interpolation', def: 'A method that follows a fixed mathematical rule, with no model of error (IDW, splines).' },
+      { term: 'Geostatistical interpolation', def: 'A method based on a statistical model of spatial correlation, which also estimates uncertainty (kriging).' },
+    ],
+    check: {
+      question: 'Far beyond the range from every data point, a kriging estimate tends towards:',
+      options: ['Zero', 'The value of the nearest point', 'The overall mean of the data', 'Infinity'],
+      answer: 2,
+      explain: 'Beyond the range, no point is correlated with the location, so the best estimate is the mean and the uncertainty reaches the sill.',
+    },
+    buildsOn: ['semivariogram'],
+  },
+  'relief-displacement': {
+    file: 'ReliefDisplacementExplorer.jsx',
+    title: 'Relief displacement',
+    description: 'Why tall objects lean away from the centre of a vertical aerial photo, and how to measure their height from it.',
+    iconName: 'Plane',
+    minutes: 20,
+    objectives: [
+      'Explain why objects above the datum are displaced radially outward',
+      'Use d = r \u00d7 h / H to relate displacement to height',
+      'Explain why orthorectification needs a DEM',
+    ],
+    intro: [
+      'Remote sensing images and aerial photos are not maps. A camera sees the world through a single point (the lens), so anything that rises above the reference plane is shifted on the photo, directly away from the centre. This is **relief displacement**.',
+      'For a vertical photo, the shift d of the top of an object relative to its base is d = r \u00d7 h / H, where r is the distance on the photo from the centre to the displaced top, h is the object\u2019s height and H is the flying height above the base. Turned around, it lets you measure heights from a single photo. It is also why an orthophoto needs a DEM: every pixel must be moved back by an amount that depends on its height.',
+    ],
+    tryThis: [
+      'Move the object further from the nadir and watch the displacement grow.',
+      'Raise the flying height and watch the same object lean less.',
+    ],
+    keyTerms: [
+      { term: 'Relief displacement', def: 'The radial shift of an object\u2019s image on a vertical photo caused by its height above the datum.' },
+      { term: 'Nadir', def: 'The point on the ground directly below the camera.' },
+      { term: 'Orthorectification', def: 'Removing relief and tilt displacement so an image has a uniform scale like a map.' },
+    ],
+    check: {
+      question: 'A tower appears at the exact centre of a vertical air photo. Its relief displacement is:',
+      options: ['At its maximum', 'Zero', 'Towards the edge of the photo', 'Equal to its height'],
+      answer: 1,
+      explain: 'Displacement is proportional to r, the distance from the centre. At the nadir r = 0, so you look straight down on the tower.',
+    },
+    buildsOn: ['accuracy-assessment'],
+  },
+  'tilt-displacement': {
+    file: 'TiltDisplacement.jsx',
+    title: 'Tilt displacement',
+    description: 'What happens to scale across a photo when the camera is not pointing straight down.',
+    iconName: 'Camera',
+    objectives: [
+      'Explain how tilt changes scale across a photo',
+      'Tell the principal point and the nadir apart',
+      'Recognise keystone distortion',
+    ],
+    intro: [
+      'Relief displacement happens even with a perfectly level camera. Real aircraft roll and pitch, and a **tilted** photo adds its own distortion: the side of the photo nearer the ground is at a larger scale than the side further away, so a grid of equal squares turns into a trapezium. This is **keystone distortion**.',
+      'On a tilted photo the **principal point** (the centre of the photo) and the **nadir** (the point straight below the lens) are no longer the same, and scale changes continuously across the image.',
+    ],
+    tryThis: ['Increase the tilt and compare the near and far squares.', 'Find the tilt at which the far squares are half the size of the near ones.'],
+    keyTerms: [
+      { term: 'Tilt', def: 'The angle between the camera axis and the vertical.' },
+      { term: 'Principal point', def: 'The geometric centre of a photo, where the camera axis meets the image.' },
+      { term: 'Keystone distortion', def: 'The trapezoid shape a square grid takes on a tilted photo because scale changes across it.' },
+    ],
+    check: {
+      question: 'On a photo tilted forwards, features at the far edge appear:',
+      options: ['Larger than at the near edge', 'Smaller than at the near edge', 'The same size everywhere', 'Upside down'],
+      answer: 1,
+      explain: 'The far edge is further from the camera, so its scale is smaller and the same ground area takes up less of the photo.',
+    },
+    buildsOn: ['relief-displacement'],
+  },
+  'total-station-1': {
+    file: 'TotalStation1.jsx',
+    title: 'Total station 1: setting up',
+    description: 'Set up and level a total station, then shoot your first point.',
+    iconName: 'Crosshair',
+    objectives: ['Describe the parts of a total station', 'Set up over a point and level the instrument', 'Measure a distance with the EDM'],
+    intro: [
+      'GNSS works in the open; under trees, beside buildings or when millimetres matter, surveyors use a **total station**: an electronic theodolite that measures angles, combined with an **electronic distance meter (EDM)** that measures distance to a reflecting prism.',
+      'This four-part lab follows a survey from start to finish. In part 1 you set the instrument up, level it, and take a first measurement.',
+    ],
+    tryThis: ['Follow the steps on the left, then place the prism in several places and record each shot.'],
+    keyTerms: [
+      { term: 'Total station', def: 'A surveying instrument that measures horizontal angles, vertical angles and distances electronically.' },
+      { term: 'EDM', def: 'Electronic distance measurement, using the travel time or phase of a light beam reflected from a prism.' },
+      { term: 'Prism', def: 'A glass retro-reflector on a pole, held over the point being measured.' },
+    ],
+    check: {
+      question: 'What does the EDM in a total station measure?',
+      options: ['Angles', 'Distance to the prism', 'Air temperature only', 'Satellite signals'],
+      answer: 1,
+      explain: 'The theodolite part measures angles; the EDM measures distance using light reflected back from the prism.',
+    },
+    buildsOn: ['tilt-displacement'],
+  },
+  'total-station-2': {
+    file: 'TotalStation2.jsx',
+    title: 'Total station 2: angles into coordinates',
+    description: 'Turn a horizontal angle, a vertical angle and a slope distance into 3D coordinates.',
+    iconName: 'Compass',
+    objectives: ['Use azimuth and horizontal distance to get eastings and northings', 'Use the vertical angle to get the height difference'],
+    intro: [
+      'A total station measures in **polar** form: a direction and a distance. A GIS needs **Cartesian** eastings and northings. The conversion is trigonometry.',
+      'With azimuth \u03b8 measured clockwise from north and horizontal distance d: \u0394E = d \u00d7 sin \u03b8 and \u0394N = d \u00d7 cos \u03b8. Notice sin goes with east: bearings are measured from north, not from the x axis as in school maths. The vertical angle splits the slope distance into a horizontal distance and a height difference.',
+    ],
+    tryThis: ['Set an azimuth of 90\u00b0 and check that only the easting changes.', 'Tilt the telescope up and watch the height difference appear.'],
+    keyTerms: [
+      { term: 'Azimuth', def: 'A horizontal direction measured clockwise from north, 0\u2013360\u00b0.' },
+      { term: 'Slope distance', def: 'The straight-line distance along the line of sight, before reducing it to horizontal.' },
+    ],
+    check: {
+      question: 'A point is 100 m from the instrument at an azimuth of 90\u00b0. Its easting changes by:',
+      options: ['0 m', '+100 m', '\u2212100 m', '+70.7 m'],
+      answer: 1,
+      explain: '\u0394E = 100 \u00d7 sin 90\u00b0 = +100 m and \u0394N = 100 \u00d7 cos 90\u00b0 = 0. Due east.',
+    },
+    buildsOn: ['total-station-1'],
+  },
+  'total-station-3': {
+    file: 'TotalStation3.jsx',
+    title: 'Total station 3: backsight and recording',
+    description: 'Orient the instrument on a known point, then measure and record new ones.',
+    iconName: 'MapPin',
+    objectives: ['Explain why the instrument must be oriented with a backsight', 'Record measured points as coordinates'],
+    intro: [
+      'The angles a total station reads are only useful once you know which way zero points. Surveyors set up over a known **control point** and aim at a second known point, the **backsight**, to fix the reference direction. From then on every angle is a true azimuth and every shot becomes a coordinate in the survey\u2019s system.',
+    ],
+    tryThis: ['Complete the setup and backsight, then record five points around the site.'],
+    keyTerms: [
+      { term: 'Control point', def: 'A point whose coordinates are already known accurately, used to tie a survey to a coordinate system.' },
+      { term: 'Backsight', def: 'A sighting to a known point used to orient the instrument\u2019s horizontal circle.' },
+    ],
+    check: {
+      question: 'Why do you take a backsight before measuring new points?',
+      options: [
+        'To check the battery',
+        'To fix the direction of zero, so measured angles become true azimuths',
+        'To measure the instrument height',
+        'To level the instrument',
+      ],
+      answer: 1,
+      explain: 'The backsight orients the horizontal circle. Without it, angles are measured from an arbitrary direction.',
+    },
+    buildsOn: ['total-station-2'],
+  },
+  'total-station-4': {
+    file: 'TotalStation4.jsx',
+    title: 'Total station 4: the full procedure',
+    description: 'The whole surveying workflow, from setup to processed coordinates.',
+    iconName: 'ClipboardCheck',
+    minutes: 25,
+    objectives: ['Carry out a complete total station survey', 'Turn field observations into a coordinate list ready for GIS'],
+    intro: [
+      'The final part puts it all together: setup, orientation, measurement and processing. The coordinate list you end with is exactly the kind of point layer you built in module 4, ready to join to attributes and analyse.',
+    ],
+    tryThis: ['Run the full procedure, then check one coordinate by hand with E = E\u2080 + d sin \u03b8 and N = N\u2080 + d cos \u03b8.'],
+    keyTerms: [{ term: 'Traverse', def: 'A series of connected survey stations whose positions are measured one from the next.' }],
+    check: {
+      question: 'Station A is at E 1000, N 2000. A point is 50 m away at an azimuth of 180\u00b0. Its coordinates are:',
+      options: ['E 1000, N 2050', 'E 1050, N 2000', 'E 1000, N 1950', 'E 950, N 2000'],
+      answer: 2,
+      explain: 'sin 180\u00b0 = 0 and cos 180\u00b0 = \u22121, so E stays 1000 and N = 2000 \u2212 50 = 1950. Due south.',
+    },
+    buildsOn: ['total-station-3'],
+  },
+  'isoline-isopleth': {
+    file: 'IsolineIsopleth.jsx',
+    title: 'Isolines and isopleths',
+    description: 'Lines of equal value drawn from measured points versus from area averages.',
+    iconName: 'Map',
+    minutes: 10,
+    objectives: ['Tell isolines (isarithms) and isopleths apart', 'Explain why isopleths need care with area-based data'],
+    intro: [
+      'You drew contours from the DEM in module 8. Contours are one kind of **isoline**: a line joining places of equal value on a surface that exists everywhere, like elevation or temperature, interpolated from measured points.',
+      'An **isopleth** also joins equal values, but the values are ratios for areas, such as population density per district, assigned to each area\u2019s centroid. The phenomenon may not vary smoothly at all, and the lines depend on where the boundaries were drawn: the MAUP from module 10 again.',
+    ],
+    tryThis: ['Compare the two panels and decide which kind of map suits rainfall, and which suits literacy rate by district.'],
+    keyTerms: [
+      { term: 'Isoline', def: 'A line joining points of equal value on a continuous surface, such as a contour or isotherm.' },
+      { term: 'Isopleth', def: 'A line of equal value drawn from data aggregated to areas (ratios such as density), placed at area centroids.' },
+    ],
+    check: {
+      question: 'Which phenomenon is best mapped with isopleths rather than isolines?',
+      options: ['Elevation', 'Air temperature', 'Population density by district', 'Atmospheric pressure'],
+      answer: 2,
+      explain: 'Population density is a ratio computed for areas, so lines drawn from it are isopleths. The others are measured at points on a continuous surface.',
+    },
+    buildsOn: ['counts-vs-rates'],
+  },
+};
+
+// Addresses used by the old gallery (#/<id>) that differ from today's lesson ids.
+export const legacyRoutes = {
+  intro: 'map-algebra-companion',
+  'straight-line': 'mapping-distance-density',
+};
