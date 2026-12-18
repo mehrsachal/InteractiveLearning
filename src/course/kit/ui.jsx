@@ -177,7 +177,7 @@ export function RampLegend({ ramp, min, max, label, format = (v) => v }) {
 
 export function CategoryLegend({ items, columns = 1 }) {
   return (
-    <div className={cx('grid gap-x-3 gap-y-1 text-xs text-stone-700', columns === 2 ? 'grid-cols-2' : 'grid-cols-1')}>
+    <div className={cx('grid gap-x-3 gap-y-1 text-xs text-stone-700', columns === 3 ? 'grid-cols-2 sm:grid-cols-3' : columns === 2 ? 'grid-cols-2' : 'grid-cols-1')}>
       {items.map((it) => (
         <div key={it.label} className="flex items-center gap-2">
           <span
