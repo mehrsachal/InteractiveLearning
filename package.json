@@ -8,6 +8,7 @@
     "build": "vite build",
     "preview": "vite preview",
     "check": "node scripts/check-course.mjs",
+    "syllabus": "node scripts/build-syllabus.mjs",
     "lint": "eslint src/course src/lessons scripts",
     "lint:all": "eslint .",
     "test:labs": "node scripts/test-labs.mjs",

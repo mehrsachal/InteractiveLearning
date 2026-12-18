@@ -4,6 +4,7 @@
 import { readFileSync, existsSync, globSync } from 'node:fs';
 import path from 'node:path';
 import { pathToFileURL, fileURLToPath } from 'node:url';
+import { renderSyllabus } from './lib/syllabus-md.mjs';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const errors = [];
@@ -101,6 +102,13 @@ for (const [id, { file, lesson }] of lessons) {
   }
 }
 for (const [from, to] of Object.entries(legacyRoutes || {})) if (!lessons.has(to)) err(`legacyRoutes "${from}" points to "${to}", which is not a lesson`);
+
+// ---------- SYLLABUS.md ----------
+if (!errors.length) {
+  const doc = path.join(root, 'SYLLABUS.md');
+  const fresh = await renderSyllabus(root);
+  if (!existsSync(doc) || readFileSync(doc, 'utf8') !== fresh) err('SYLLABUS.md is out of date: run `npm run syllabus` and commit the result');
+}
 
 // ---------- Report ----------
 const count = { lesson: 0, lab: 0 };
