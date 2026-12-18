@@ -40,3 +40,47 @@ export function getSoilSurvey(n = 150) {
   soilCache = { points, truth };
   return soilCache;
 }
+
+let slideCache = null;
+// Landslides mapped after a monsoon season. Their density rises on steep
+// slopes (peaking around 35 degrees), next to roads, where cuts undermine the
+// hillside, and with rainfall. Points are in cell units.
+export function getLandslides() {
+  if (slideCache) return slideCache;
+  const v = getValley();
+  const { truth: rain } = getRainfall();
+  const roads = [v.roadMain, v.roadSpur];
+  const distToRoad = (x, y) => {
+    let best = Infinity;
+    for (const line of roads)
+      for (let k = 0; k + 1 < line.length; k++) {
+        const [ax, ay] = line[k];
+        const [bx, by] = line[k + 1];
+        const dx = bx - ax;
+        const dy = by - ay;
+        const t = Math.max(0, Math.min(1, ((x - ax) * dx + (y - ay) * dy) / (dx * dx + dy * dy || 1)));
+        best = Math.min(best, Math.hypot(x - ax - t * dx, y - ay - t * dy));
+      }
+    return best;
+  };
+  const intensity = (x, y) => {
+    const i = Math.floor(y) * N + Math.floor(x);
+    const s = v.slope.data[i];
+    const lc = v.landcover.data[i];
+    if (lc === 0 || lc === 6) return 0;
+    const slopeF = Math.exp(-(((s - 35) / 11) ** 2));
+    const roadF = 1 + 6 * Math.exp(-distToRoad(x, y) / 4);
+    const rainF = rain[i] / 1100;
+    const coverF = lc === 3 ? 0.5 : 1;
+    return slopeF * roadF * rainF * coverF;
+  };
+  const rand = mulberry32(77);
+  const points = [];
+  for (let tries = 0; points.length < 260 && tries < 200000; tries++) {
+    const x = rand() * N;
+    const y = rand() * N;
+    if (rand() * 7 < intensity(x, y)) points.push({ id: points.length + 1, x, y, road: distToRoad(x, y) });
+  }
+  slideCache = { points };
+  return slideCache;
+}
