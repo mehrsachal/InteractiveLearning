@@ -64,13 +64,14 @@ Keep labs fast and deterministic: seed any randomness (`src/course/kit/rng.js`) 
 npm run verify
 ```
 
-This runs the course check, lint, the lab tests and the build. The same steps run on every pull request, and again before anything is published, so a lesson that fails here never reaches the live site.
+This runs the course check, lint, the lab and page tests and the build. The same steps run on every pull request, and again before anything is published, so a lesson that fails here never reaches the live site.
 
 What each check looks for:
 
 - **`npm run check`**: every syllabus id has a lesson file and every lesson file is in the syllabus; ids match file names; required text is present; icons exist; the check answer points at a real option; `buildsOn` names earlier lessons only; SYLLABUS.md is up to date.
 - **`npm run lint`**: code style and React rules for `src/course`, `src/lessons` and `scripts`.
 - **`npm run test:labs`**: renders each lab in a test browser, then works its sliders, menus, tick boxes and buttons, and fails on any error. To test only some labs, pass part of their path: `npm run test:labs -- terrain`.
+- **`npm run test:pages`**: renders every page of the site, the home page, each module page, the glossary and every lesson page, and fails if one crashes or comes out empty.
 - **`npm run build`**: the production build.
 
 ## Publishing

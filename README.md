@@ -46,15 +46,16 @@ Then open the address Vite prints, usually http://localhost:5173/.
 | `npm run syllabus` | Rewrites SYLLABUS.md from the course data |
 | `npm run lint` | Lints the course code and scripts |
 | `npm run test:labs` | Renders every lesson in a test browser and works its controls. Pass part of a path to test fewer, as in `npm run test:labs -- terrain` |
+| `npm run test:pages` | Renders every page of the site (home, modules, glossary, every lesson) and fails if one crashes or comes out empty |
 | `npm run new-lesson -- <module> <id> "Title"` | Creates a lesson from a template and adds it to the syllabus |
 | `npm run build` | Builds the site into `dist/` |
-| `npm run verify` | Runs check, lint, the lab tests and the build, the same steps the pipeline runs |
+| `npm run verify` | Runs check, lint, the lab and page tests and the build, the same steps the pipeline runs |
 
 ## How it's published
 
 The site is hosted on GitHub Pages and published by GitHub Actions.
 
-- **Every pull request** runs `.github/workflows/ci.yml`: the course check, lint, the lab tests and a build. A red check means something would break on the live site.
+- **Every pull request** runs `.github/workflows/ci.yml`: the course check, lint, the lab and page tests and a build. A red check means something would break on the live site.
 - **Every push to `main`** runs `.github/workflows/deploy.yml`: the same checks, then the build is published to Pages. If any check fails, nothing is published and the live site stays as it was.
 
 In the repository's Settings > Pages, the source must be set to **GitHub Actions** for the deploy to work.

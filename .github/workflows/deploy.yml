@@ -44,6 +44,9 @@ jobs:
       - name: Render every lesson and work its controls
         run: npm run test:labs
 
+      - name: Render every page of the site
+        run: npm run test:pages
+
       - name: Build the site
         run: npm run build
 
