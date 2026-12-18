@@ -12,8 +12,9 @@
     "lint": "eslint src/course src/lessons scripts",
     "lint:all": "eslint .",
     "test:labs": "node scripts/test-labs.mjs",
+    "test:pages": "node scripts/test-pages.mjs",
     "new-lesson": "node scripts/new-lesson.mjs",
-    "verify": "npm run check && npm run lint && npm run test:labs && npm run build"
+    "verify": "npm run check && npm run lint && npm run test:labs && npm run test:pages && npm run build"
   },
   "dependencies": {
     "d3-contour": "^4.0.3",

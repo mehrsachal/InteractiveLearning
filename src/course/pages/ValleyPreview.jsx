@@ -14,7 +14,7 @@ export default function ValleyPreview({ className }) {
     const img = ctx.createImageData(N, N);
     const pal = LANDCOVER.map((c) => hexToRgb(c.color));
     for (let i = 0; i < N * N; i++) {
-      const base = pal[v.landcover[i]];
+      const base = pal[v.landcover.data[i]];
       const h = v.hill.data[i];
       const s = 0.45 + 0.75 * h;
       img.data[i * 4] = Math.min(255, base[0] * s);
